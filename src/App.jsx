@@ -30,6 +30,7 @@ function App() {
     paymentMethod: [],
     brand: [],
     orderStatus: [],
+    ageRange: [],
     ageMin: "",
     ageMax: "",
     startDate: "",
@@ -411,6 +412,7 @@ function App() {
                   paymentMethod: [],
                   brand: [],
                   orderStatus: [],
+                  ageRange: [],
                   ageMin: "",
                   ageMax: "",
                   startDate: "",
@@ -435,26 +437,53 @@ function App() {
               <Filter 
                 label="Age Range" 
                 options={['18-25', '26-35', '36-45', '46-55', '56+']}
-                selected={[]}
+                selected={filters.ageRange}
                 onChange={(val) => {
-                  if (val === '18-25') {
-                    handleFilterChange('ageMin', '18');
-                    handleFilterChange('ageMax', '25');
-                  } else if (val === '26-35') {
-                    handleFilterChange('ageMin', '26');
-                    handleFilterChange('ageMax', '35');
-                  } else if (val === '36-45') {
-                    handleFilterChange('ageMin', '36');
-                    handleFilterChange('ageMax', '45');
-                  } else if (val === '46-55') {
-                    handleFilterChange('ageMin', '46');
-                    handleFilterChange('ageMax', '55');
-                  } else if (val === '56+') {
-                    handleFilterChange('ageMin', '56');
-                    handleFilterChange('ageMax', '');
-                  } else if (val === '') {
-                    handleFilterChange('ageMin', '');
-                    handleFilterChange('ageMax', '');
+                  if (val === '__ALL__') {
+                    setFilters(prev => ({
+                      ...prev,
+                      ageRange: [],
+                      ageMin: '',
+                      ageMax: '',
+                      page: 1
+                    }));
+                  } else {
+                    // Toggle selection
+                    const currentRanges = filters.ageRange || [];
+                    let newRanges;
+                    if (currentRanges.includes(val)) {
+                      newRanges = currentRanges.filter(v => v !== val);
+                    } else {
+                      newRanges = [...currentRanges, val];
+                    }
+                    
+                    // Calculate combined min/max from all selected ranges
+                    let minAge = '';
+                    let maxAge = '';
+                    
+                    if (newRanges.length > 0) {
+                      const allMins = [];
+                      const allMaxs = [];
+                      
+                      newRanges.forEach(range => {
+                        if (range === '18-25') { allMins.push(18); allMaxs.push(25); }
+                        else if (range === '26-35') { allMins.push(26); allMaxs.push(35); }
+                        else if (range === '36-45') { allMins.push(36); allMaxs.push(45); }
+                        else if (range === '46-55') { allMins.push(46); allMaxs.push(55); }
+                        else if (range === '56+') { allMins.push(56); allMaxs.push(999); }
+                      });
+                      
+                      minAge = Math.min(...allMins).toString();
+                      maxAge = allMaxs.includes(999) ? '' : Math.max(...allMaxs).toString();
+                    }
+                    
+                    setFilters(prev => ({
+                      ...prev,
+                      ageRange: newRanges,
+                      ageMin: minAge,
+                      ageMax: maxAge,
+                      page: 1
+                    }));
                   }
                 }}
               />
